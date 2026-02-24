@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PILLAGERS — адский клан</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Minecraft', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        @font-face {
+            font-family: 'Minecraft';
+            src: url('https://cdn.jsdelivr.net/gh/NeoVance/minecraft-font@master/Minecraft.woff2') format('woff2');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        body {
+            background-color: #1a0e0b;
+            color: #f5e6d3;
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 30%, #5c3e2e 1px, transparent 1px),
+                radial-gradient(circle at 80% 70%, #7a4f3a 1px, transparent 1px),
+                linear-gradient(45deg, #2f1c14 20%, #4a2c1e 80%);
+            background-size: 30px 30px, 40px 40px, cover;
+            opacity: 0.9;
+            z-index: -2;
+        }
+
+        .ash {
+            position: fixed;
+            top: -10px;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .ash span {
+            position: absolute;
+            background: rgba(180, 130, 70, 0.2);
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            filter: blur(2px);
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(100vh); opacity: 0; }
+        }
+
+        .lava-glow {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 30vh;
+            background: radial-gradient(ellipse at 50% 100%, #f90d, transparent 70%);
+            pointer-events: none;
+            z-index: -1;
+            animation: flicker 3s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.5; }
+            100% { opacity: 0.9; }
+        }
+
+        .preloader {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #0f0704;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 1s ease, visibility 1s;
+        }
+
+        .preloader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .preloader-text {
+            font-size: clamp(3rem, 15vw, 8rem);
+            color: #ff7b2b;
+            text-shadow: 
+                0 0 10px #f40,
+                0 0 20px #f40,
+                0 0 40px #f80,
+                4px 4px 0 #3a1e0a;
+            animation: flickerTitle 1.5s infinite alternate, float 3s ease-in-out infinite;
+            letter-spacing: 8px;
+            transform-style: preserve-3d;
+        }
+
+        @keyframes flickerTitle {
+            0% { text-shadow: 0 0 5px #f40, 0 0 15px #f40, 0 0 30px #f80, 4px 4px 0 #3a1e0a; }
+            100% { text-shadow: 0 0 15px #f60, 0 0 40px #f60, 0 0 70px #fc0, 4px 4px 0 #3a1e0a; }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0); }
+        }
+
+        .content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: appear 1.2s forwards 1.5s;
+        }
+
+        @keyframes appear {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            color: #ff944d;
+            text-shadow: 
+                0 0 10px #f60,
+                0 0 20px #f60,
+                4px 4px 0 #4d1f00,
+                6px 6px 0 #2a1100;
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0% { text-shadow: 0 0 10px #f60, 0 0 20px #f60, 4px 4px 0 #4d1f00, 6px 6px 0 #2a1100; }
+            50% { text-shadow: 0 0 20px #f90, 0 0 40px #f90, 4px 4px 0 #4d1f00, 6px 6px 0 #2a1100; }
+        }
+
+        .rules-section {
+            background: rgba(20, 10, 5, 0.7);
+            backdrop-filter: blur(5px);
+            border: 3px solid #b45f2b;
+            border-radius: 30px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 0 30px #f602, inset 0 0 20px #f602;
+        }
+
+        .rules-section h2 {
+            font-size: 2.2rem;
+            color: #ffae6a;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #b45f2b;
+            padding-bottom: 10px;
+        }
+
+        .rules-section h3 {
+            font-size: 1.8rem;
+            color: #ffae6a;
+            margin: 25px 0 15px 0;
+            text-shadow: 0 0 8px #f60;
+        }
+
+        .rules-list {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+
+        .rules-list li {
+            margin: 12px 0;
+            font-size: 1.2rem;
+            padding-left: 35px;
+            position: relative;
+            transition: transform 0.2s;
+        }
+
+        .rules-list li:hover {
+            transform: translateX(10px);
+            color: #ffd2a4;
+        }
+
+        .rules-list li::before {
+            content: "⛏️";
+            position: absolute;
+            left: 0;
+            filter: drop-shadow(0 0 5px #f60);
+        }
+
+        .wrath {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0,0,0,0.5);
+            border: 2px dashed #ff4444;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 1.5rem;
+            color: #ff7b2b;
+            text-shadow: 0 0 10px #f00;
+            animation: glowPulse 2s infinite alternate;
+        }
+
+        @keyframes glowPulse {
+            from { text-shadow: 0 0 10px #f00; }
+            to { text-shadow: 0 0 30px #f60, 0 0 40px #f00; }
+        }
+
+        @media (max-width: 600px) {
+            .rules-list li {
+                font-size: 1rem;
+            }
+            h1 {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ash" id="ash"></div>
+    <div class="lava-glow"></div>
+
+    <div class="preloader" id="preloader">
+        <div class="preloader-text">PILLAGERS</div>
+    </div>
+
+    <div class="content">
+        <header>
+            <h1>⚡ PILLAGERS ⚡</h1>
+            <p style="font-size: 1.5rem; color: #cf9f7a;">Клан адских разбойников</p>
+        </header>
+
+        <section class="rules-section">
+            <h2>🔥 Устав клана 🔥</h2>
+
+            <h3>◈ Обязанности участника ◈</h3>
+            <ul class="rules-list">
+                <li>Строгое соблюдение правил сервера и внутреннего устава клана</li>
+                <li>Активное участие в развитии клана и выполнении поставленных задач</li>
+                <li>Уважительное отношение ко всем соклановцам и помощь новичкам</li>
+                <li>Соблюдение информационной безопасности и неразглашение данных клана</li>
+                <li>Предупреждение об отсутствии более 3 дней</li>
+            </ul>
+
+            <h3>◈ Абсолютные запреты ◈</h3>
+            <ul class="rules-list">
+                <li>Токсичное поведение, оскорбления и провокации</li>
+                <li>Предательство клана и раскрытие внутренней информации</li>
+                <li>Саботаж, вредительство или воровство у соклановцев</li>
+                <li>Использование читов, багов и нечестных методов игры</li>
+                <li>Длительное отсутствие без уважительной причины</li>
+            </ul>
+
+            <h3>◈ Система поощрений ◈</h3>
+            <ul class="rules-list">
+                <li>Вайши и ценные ресурсы за выдающиеся достижения</li>
+                <li>Повышение статуса и расширение полномочий за активность</li>
+                <li>Доступ к эксклюзивным ресурсам и возможностям клана</li>
+                <li>Участие в принятии ключевых стратегических решений</li>
+                <li>Премирование лучших игроков каждого сезона</li>
+            </ul>
+
+            <h3>◈ Требования к кандидатам ◈</h3>
+            <ul class="rules-list">
+                <li>Минимальный возраст: 12 лет</li>
+                <li>Опыт игры в Minecraft: от 1 года</li>
+                <li>Готовность уделять игре от 3 часов в день</li>
+                <li>Отсутствие банов на крупных серверах</li>
+                <li>Адекватность и умение работать в команде</li>
+            </ul>
+
+            <div class="wrath">
+                ⚔️ Те, кто посмеют выступить против нас, познают гнев клана PILLAGERS в PvP! ⚔️
+            </div>
+        </section>
+    </div>
+
+    <script>
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            setTimeout(() => {
+                preloader.classList.add('hidden');
+            }, 2000);
+        });
+
+        function createAsh() {
+            const ashContainer = document.getElementById('ash');
+            for (let i = 0; i < 30; i++) {
+                const span = document.createElement('span');
+                const size = Math.random() * 6 + 2;
+                span.style.width = size + 'px';
+                span.style.height = size + 'px';
+                span.style.left = Math.random() * 100 + '%';
+                span.style.animationDuration = Math.random() * 10 + 8 + 's';
+                span.style.animationDelay = Math.random() * -10 + 's';
+                span.style.background = `rgba(200, 120, 50, ${Math.random() * 0.3})`;
+                ashContainer.appendChild(span);
+            }
+        }
+        createAsh();
+    </script>
+</body>
+</html>
